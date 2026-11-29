@@ -1,0 +1,135 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Volt өнгөний систем
+ *  - canvas:  хуудасны суурь
+ *  - surface: бараа, хэсгийн дэвсгэр (Apple шиг хүйтэн саарал)
+ *  - ink:     үндсэн текст
+ *  - muted:   туслах текст
+ *  - line:    хүрээ, тусгаарлагч
+ *  - volt:    брэндийн кобальт (товч, линк, focus)
+ *  - sale:    хямдрал, анхааруулга
+ */
+:root {
+  --canvas: #ffffff;
+  --surface: #f3f4f7;
+  --surface-2: #e9ebf0;
+  --ink: #15171c;
+  --muted: #5d6270;
+  --line: #e1e3e9;
+  --volt: #2b50ec;
+  --volt-ink: #ffffff;
+  --volt-soft: #e8edfe;
+  --sale: #d92d3a;
+  --success: #12805c;
+  --warning: #b25e09;
+  --ring: #2b50ec;
+  color-scheme: light;
+}
+
+.dark {
+  --canvas: #0e0f13;
+  --surface: #17191f;
+  --surface-2: #21242c;
+  --ink: #f1f2f5;
+  --muted: #9a9fac;
+  --line: #2a2d36;
+  --volt: #6382ff;
+  --volt-ink: #0e0f13;
+  --volt-soft: #1c2448;
+  --sale: #ff5a64;
+  --success: #3cc48f;
+  --warning: #f0a34a;
+  --ring: #6382ff;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-volt: var(--volt);
+  --color-volt-ink: var(--volt-ink);
+  --color-volt-soft: var(--volt-soft);
+  --color-sale: var(--sale);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-ring: var(--ring);
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem;
+
+  /* Type scale (1.25 харьцаа) */
+  --text-display: 3.5rem;
+  --text-display--line-height: 1.04;
+  --text-display--letter-spacing: -0.035em;
+}
+
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  h1, h2, h3 {
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--volt-soft);
+  }
+  .select-chevron {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8f9c' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-size: 18px;
+    background-position: right 12px center;
+    background-repeat: no-repeat;
+  }
+  /* Утасны доод navigation-ий зай */
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+/* Tailwind v4-ийн translate-* нь `translate` property ашигладаг тул transform-тай давхцахгүй */
+@keyframes sheet-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
