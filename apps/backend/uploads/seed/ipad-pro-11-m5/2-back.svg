@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800"><defs>
+  <linearGradient id="g108b" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#e8e9eb"/><stop offset="0.55" stop-color="#e3e4e6"/><stop offset="1" stop-color="#b1b2b3"/>
+  </linearGradient>
+  <linearGradient id="g108s" x1="0" y1="0" x2="0.4" y2="1">
+    <stop offset="0" stop-color="#666767"/><stop offset="0.6" stop-color="#323233"/><stop offset="1" stop-color="#0b0c10"/>
+  </linearGradient>
+  <radialGradient id="g108l" cx="0.35" cy="0.35" r="0.7">
+    <stop offset="0" stop-color="#3a4150"/><stop offset="0.6" stop-color="#11141a"/><stop offset="1" stop-color="#05060a"/>
+  </radialGradient>
+  <filter id="g108f" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/></filter>
+</defs><ellipse cx="400" cy="712" rx="230" ry="18" fill="#000" opacity="0.18" filter="url(#g108f)"/>
+  <rect x="160" y="100" width="480" height="600" rx="40" fill="url(#g108b)"/>
+  <rect x="190" y="130" width="96" height="96" rx="30" fill="#d1d2d4"/><circle cx="238" cy="178" r="29" fill="#aaabad"/><circle cx="238" cy="178" r="22" fill="url(#g108l)"/><circle cx="231.4" cy="171.4" r="3.96" fill="#fff" opacity="0.35"/></svg>

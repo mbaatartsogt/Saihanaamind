@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800"><defs>
+  <linearGradient id="g92b" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#e8e9eb"/><stop offset="0.55" stop-color="#e3e4e6"/><stop offset="1" stop-color="#b1b2b3"/>
+  </linearGradient>
+  <linearGradient id="g92s" x1="0" y1="0" x2="0.4" y2="1">
+    <stop offset="0" stop-color="#666767"/><stop offset="0.6" stop-color="#323233"/><stop offset="1" stop-color="#0b0c10"/>
+  </linearGradient>
+  <radialGradient id="g92l" cx="0.35" cy="0.35" r="0.7">
+    <stop offset="0" stop-color="#3a4150"/><stop offset="0.6" stop-color="#11141a"/><stop offset="1" stop-color="#05060a"/>
+  </radialGradient>
+  <filter id="g92f" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/></filter>
+</defs><ellipse cx="400" cy="640" rx="330" ry="22" fill="#000" opacity="0.18" filter="url(#g92f)"/>
+  <rect x="130" y="150" width="540" height="370" rx="22" fill="url(#g92b)"/>
+  <rect x="140" y="160" width="520" height="350" rx="14" fill="#050608"/>
+  <rect x="152" y="172" width="496" height="326" rx="6" fill="url(#g92s)"/>
+  <clipPath id="g92c152"><rect x="152" y="172" width="496" height="326" rx="6"/></clipPath>
+  <g clip-path="url(#g92c152)" opacity="0.9">
+    <circle cx="276" cy="426.28" r="208.32" fill="#e4e5e7" opacity="0.55"/>
+    <circle cx="573.5999999999999" cy="269.8" r="148.79999999999998" fill="#f0f0f1" opacity="0.35"/>
+  </g>
+  <rect x="372" y="160" width="56" height="14" rx="7" fill="#050608"/>
+  <path d="M70 528 H730 L712 568 Q708 578 690 578 H110 Q92 578 88 568 Z" fill="url(#g92b)"/>
+  <rect x="70" y="524" width="660" height="10" rx="5" fill="#eaebec"/>
+  <rect x="345" y="534" width="110" height="10" rx="5" fill="#b6b6b8"/></svg>
