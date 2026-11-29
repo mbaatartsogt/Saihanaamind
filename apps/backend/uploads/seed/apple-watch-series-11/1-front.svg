@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800"><defs>
+  <linearGradient id="g139b" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#454547"/><stop offset="0.55" stop-color="#1c1c1e"/><stop offset="1" stop-color="#161617"/>
+  </linearGradient>
+  <linearGradient id="g139s" x1="0" y1="0" x2="0.4" y2="1">
+    <stop offset="0" stop-color="#0d0d0e"/><stop offset="0.6" stop-color="#060607"/><stop offset="1" stop-color="#0b0c10"/>
+  </linearGradient>
+  <radialGradient id="g139l" cx="0.35" cy="0.35" r="0.7">
+    <stop offset="0" stop-color="#3a4150"/><stop offset="0.6" stop-color="#11141a"/><stop offset="1" stop-color="#05060a"/>
+  </radialGradient>
+  <filter id="g139f" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/></filter>
+</defs><ellipse cx="400" cy="740" rx="120" ry="18" fill="#000" opacity="0.18" filter="url(#g139f)"/>
+  <rect x="300" y="40" width="200" height="220" rx="40" fill="#19191a"/>
+  <rect x="300" y="540" width="200" height="220" rx="40" fill="#19191a"/>
+  <rect x="250" y="210" width="300" height="380" rx="86" fill="url(#g139b)"/>
+  <rect x="546" y="320" width="22" height="64" rx="11" fill="#161618"/>
+  <rect x="266" y="226" width="268" height="348" rx="72" fill="#050608"/>
+  <rect x="278" y="238" width="244" height="324" rx="62" fill="url(#g139s)"/>
+  <clipPath id="g139c278"><rect x="278" y="238" width="244" height="324" rx="62"/></clipPath>
+  <g clip-path="url(#g139c278)" opacity="0.9">
+    <circle cx="339" cy="490.72" r="136.07999999999998" fill="#272729" opacity="0.55"/>
+    <circle cx="485.4" cy="335.2" r="97.2" fill="#828283" opacity="0.35"/>
+  </g>
+         <text x="400" y="420" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="74" font-weight="600" fill="#fff">10:09</text></svg>
