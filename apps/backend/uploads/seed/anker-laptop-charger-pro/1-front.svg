@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800"><defs>
+  <linearGradient id="g177b" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#e0e1e2"/><stop offset="0.55" stop-color="#d9dadc"/><stop offset="1" stop-color="#a9aaac"/>
+  </linearGradient>
+  <linearGradient id="g177s" x1="0" y1="0" x2="0.4" y2="1">
+    <stop offset="0" stop-color="#626263"/><stop offset="0.6" stop-color="#303030"/><stop offset="1" stop-color="#0b0c10"/>
+  </linearGradient>
+  <radialGradient id="g177l" cx="0.35" cy="0.35" r="0.7">
+    <stop offset="0" stop-color="#3a4150"/><stop offset="0.6" stop-color="#11141a"/><stop offset="1" stop-color="#05060a"/>
+  </radialGradient>
+  <filter id="g177f" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/></filter>
+</defs><ellipse cx="400" cy="680" rx="170" ry="18" fill="#000" opacity="0.18" filter="url(#g177f)"/>
+  <rect x="200" y="300" width="26" height="90" rx="8" fill="#c9ccd2"/><rect x="200" y="420" width="26" height="90" rx="8" fill="#c9ccd2"/>
+  <rect x="230" y="190" width="340" height="440" rx="70" fill="url(#g177b)"/>
+  <rect x="430" y="230" width="110" height="360" rx="42" fill="#07090d"/>
+   <circle cx="485" cy="410" r="30.800000000000004" fill="none" stroke="#4fd1ff" stroke-width="5.5" opacity="0.9"/>
+  <rect x="300" y="560" width="70" height="22" rx="11" fill="#626263"/></svg>

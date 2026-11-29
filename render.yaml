@@ -1,0 +1,37 @@
+# Render Blueprint — нэг үнэгүй web service: API + вэб сайт (/) + аппын вэб хувилбар (/app)
+# Мэдээллийн сан: Neon (үнэгүй, хугацаагүй) — DATABASE_URL-ийг Render-ийн dashboard дээр оруулна.
+services:
+  - type: web
+    name: saihanaamind
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: |
+      npm ci --include=dev
+      npm run build
+      npm ci --prefix apps/mobile --include=dev
+      cd apps/mobile && EXPO_BASE_URL=/app EXPO_PUBLIC_API_URL=same-origin EXPO_OFFLINE=1 npx expo export -p web
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"
+      # Туршилтын сервер: mock төлбөр, OTP код дэлгэцэнд харагдана. Жинхэнэ худалдаанд "false" болгоно.
+      - key: DEMO_MODE
+        value: "true"
+      # Анх асахад (DB хоосон бол) жишээ бараа, админ үүсгэнэ
+      - key: SEED_IF_EMPTY
+        value: "true"
+      - key: SEED_ADMIN_EMAIL
+        value: admin@saihanaamind.mn
+      - key: SEED_ADMIN_PASSWORD
+        generateValue: true

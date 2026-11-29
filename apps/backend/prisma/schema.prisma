@@ -1,0 +1,546 @@
+// Холболтын URL: prisma.config.ts (DATABASE_URL)
+// Бүх мөнгөн дүн: Int (төгрөг, бүхэл тоо). ₮1,250,000 => 1250000
+
+generator client {
+  provider               = "prisma-client"
+  output                 = "../src/generated/prisma"
+  moduleFormat           = "esm"
+  importFileExtension    = "js"
+  generatedFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────── ENUMS ─────────────
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING // Хүлээгдэж буй (төлбөр хүлээж байна)
+  PAID // Төлөгдсөн
+  PROCESSING // Бэлтгэж буй
+  SHIPPED // Хүргэлтэнд
+  DELIVERED // Хүргэгдсэн
+  CANCELLED // Цуцлагдсан
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  CANCELLED
+  EXPIRED
+  FAILED
+  REFUNDED // Цуцлагдсан захиалгын төлбөрийг админ буцаан олгосон
+}
+
+enum PaymentEventType {
+  INVOICE_CREATED
+  INVOICE_CREATE_FAILED
+  CALLBACK_RECEIVED
+  CHECK_REQUESTED
+  CHECK_PAID
+  CHECK_NOT_PAID
+  AMOUNT_MISMATCH
+  DUPLICATE_IGNORED
+  INVOICE_CANCELLED
+  INVOICE_EXPIRED
+  ERROR
+  ORDER_STATUS_CHANGED // админ төлөв өөрчилсөн (хэн, хэзээ, юунаас юу руу)
+  REFUNDED
+  MANUAL_CONFIRMED // админ дансны шилжүүлгийг гараар баталгаажуулсан
+  METHOD_CHANGED // хэрэглэгч төлбөрийн хэрэгсэл солисон
+}
+
+enum CouponType {
+  PERCENT
+  FIXED
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum BannerPosition {
+  HERO
+  PROMO
+}
+
+// ───────────── USERS & AUTH ─────────────
+
+model User {
+  id              String    @id @default(cuid())
+  /// Утсаар бүртгүүлсэн хэрэглэгчид имэйлгүй байж болно
+  email           String?   @unique
+  passwordHash    String
+  name            String
+  /// Нэвтрэх боломжтой утас — зөвхөн баталгаажсан (phoneVerifiedAt) бол нэвтэрнэ
+  phone           String?   @unique
+  emailVerifiedAt DateTime?
+  phoneVerifiedAt DateTime?
+  role            Role      @default(CUSTOMER)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  addresses           Address[]
+  cart                Cart?
+  wishlist            Wishlist[]
+  orders              Order[]
+  reviews             Review[]
+  refreshTokens       RefreshToken[]
+  passwordResetTokens PasswordResetToken[]
+  verificationCodes   VerificationCode[]
+
+  @@index([role])
+  @@index([createdAt])
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique // sha256(token) — DB-д түүхий token хадгалахгүй
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userAgent String?
+  ip        String?
+  expiresAt DateTime
+  revokedAt DateTime?
+  rotatedAt DateTime? // зөвхөн rotation-оор солигдсон үед (зэрэгцээ refresh-ийн grace-д)
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model Address {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label     String? // "Гэр", "Ажил"
+  fullName  String
+  phone     String
+  city      String // Улаанбаатар / аймаг
+  district  String // Дүүрэг / сум
+  khoroo    String? // Хороо / баг
+  detail    String // Байр, орц, давхар, тоот
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+// ───────────── CATALOG ─────────────
+
+model Category {
+  id          String     @id @default(cuid())
+  name        String
+  slug        String     @unique
+  description String?
+  imageUrl    String?
+  icon        String? // lucide icon нэр
+  parentId    String?
+  parent      Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Category[] @relation("CategoryTree")
+  sortOrder   Int        @default(0)
+  isActive    Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  products Product[]
+
+  @@index([parentId])
+  @@index([isActive, sortOrder])
+}
+
+model Brand {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  slug      String   @unique
+  logoUrl   String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  products Product[]
+}
+
+model Product {
+  id               String   @id @default(cuid())
+  name             String
+  slug             String   @unique
+  shortDescription String?
+  description      String   @db.Text
+  categoryId       String
+  category         Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  brandId          String
+  brand            Brand    @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  isFeatured       Boolean  @default(false)
+  isActive         Boolean  @default(true)
+
+  // Variant-уудаас тооцоолж denormalize хийсэн талбарууд (шүүлт/эрэмбэлэлт хурдан байх)
+  minPrice    Int   @default(0) // хамгийн бага бодит (хямдралтай бол хямдралтай) үнэ
+  maxDiscount Int   @default(0) // хамгийн их хямдралын хувь (0-100)
+  totalStock  Int   @default(0)
+  avgRating   Float @default(0)
+  reviewCount Int   @default(0)
+  soldCount   Int   @default(0)
+
+  // Хайлтад: монгол/латин бичлэг, товчлол ("айфон", "самсунг", "ps5") — жижиг үсгээр
+  keywords String @default("")
+
+  metaTitle       String?
+  metaDescription String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  variants   ProductVariant[]
+  images     ProductImage[]
+  specs      ProductSpec[]
+  reviews    Review[]
+  wishlistBy Wishlist[]
+  orderItems OrderItem[]
+
+  @@index([categoryId])
+  @@index([brandId])
+  @@index([isActive, createdAt])
+  @@index([isActive, isFeatured])
+  @@index([isActive, minPrice])
+  @@index([isActive, soldCount])
+}
+
+model ProductVariant {
+  id                String   @id @default(cuid())
+  productId         String
+  product           Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku               String   @unique
+  name              String // "Titanium Black / 256GB"
+  color             String?
+  colorHex          String?
+  storage           String? // "256GB"
+  ram               String? // "8GB"
+  price             Int
+  salePrice         Int? // null = хямдралгүй
+  stock             Int      @default(0)
+  lowStockThreshold Int      @default(5)
+  isActive          Boolean  @default(true)
+  sortOrder         Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+
+  @@index([productId])
+  @@index([color])
+  @@index([storage])
+  @@index([ram])
+  @@index([stock])
+}
+
+model ProductImage {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  publicId  String? // Cloudinary public_id эсвэл local файлын нэр (устгахад)
+  alt       String
+  color     String? // тухайн өнгөний variant-д харгалзах зураг
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([productId, sortOrder])
+}
+
+model ProductSpec {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  group     String // "Дэлгэц", "Процессор", "Камер", "Батарей"
+  key       String // "Хэмжээ"
+  value     String // "6.7 инч"
+  sortOrder Int     @default(0)
+
+  @@index([productId])
+  @@index([key, value])
+}
+
+model Review {
+  id                 String       @id @default(cuid())
+  productId          String
+  product            Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId             String
+  user               User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating             Int // 1-5 (Zod-оор шалгана)
+  title              String?
+  comment            String       @db.Text
+  status             ReviewStatus @default(PENDING)
+  isVerifiedPurchase Boolean      @default(false)
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  @@unique([productId, userId])
+  @@index([productId, status])
+  @@index([status, createdAt])
+}
+
+// ───────────── CART & WISHLIST ─────────────
+
+// Зочны сагс: frontend localStorage (Zustand persist).
+// Нэвтэрмэгц POST /cart/merge-ээр серверийн сагс руу нэгтгэнэ.
+model Cart {
+  id        String     @id @default(cuid())
+  userId    String     @unique
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  items     CartItem[]
+}
+
+model CartItem {
+  id        String         @id @default(cuid())
+  cartId    String
+  cart      Cart           @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  variantId String
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  quantity  Int
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@unique([cartId, variantId])
+}
+
+model Wishlist {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+  @@index([userId])
+}
+
+// ───────────── ORDERS & PAYMENTS ─────────────
+
+model Order {
+  id          String      @id @default(cuid())
+  orderNumber String      @unique // "EM2611220001" — QPay sender_invoice_no
+  userId      String
+  user        User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  status      OrderStatus @default(PENDING)
+  /// Сонгосон төлбөрийн хэрэгсэл: QPAY | SOCIALPAY | CARD | MONPAY | STOREPAY | BANK_TRANSFER
+  paymentMethod String    @default("QPAY")
+
+  // Бүгд СЕРВЕР дээр тооцоологдоно
+  subtotal    Int
+  discount    Int @default(0)
+  shippingFee Int @default(0)
+  total       Int
+
+  couponId   String?
+  coupon     Coupon? @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  couponCode String?
+
+  // Хаягийн snapshot (хэрэглэгч хаягаа өөрчилсөн ч захиалга хэвээр)
+  shippingName     String
+  shippingPhone    String
+  shippingCity     String
+  shippingDistrict String
+  shippingKhoroo   String?
+  shippingDetail   String
+  note             String?
+
+  stockRestored Boolean   @default(false) // цуцлах/хугацаа дуусахад нөөцийг 1 л удаа буцаана
+  expiresAt     DateTime? // төлөгдөөгүй PENDING захиалга энэ хугацаанд автоматаар цуцлагдана
+  paidAt        DateTime?
+  shippedAt     DateTime?
+  deliveredAt   DateTime?
+  cancelledAt   DateTime?
+  cancelReason  String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  items         OrderItem[]
+  payments      Payment[]
+  paymentEvents PaymentEvent[]
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([status, expiresAt])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id          String          @id @default(cuid())
+  orderId     String
+  order       Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String?
+  product     Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variantId   String?
+  variant     ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  // Snapshot
+  productName String
+  variantName String
+  sku         String
+  imageUrl    String?
+  unitPrice   Int
+  quantity    Int
+  lineTotal   Int
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model Payment {
+  id              String        @id @default(cuid())
+  orderId         String
+  order           Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  provider        String        @default("QPAY") // QPAY | SOCIALPAY | CARD | MONPAY | STOREPAY | BANK_TRANSFER
+  invoiceId       String // Төлбөрийн системийн нэхэмжлэх/гүйлгээний дугаар
+  senderInvoiceNo String // = Order.orderNumber
+  amount          Int
+  status          PaymentStatus @default(PENDING)
+  qrText          String?       @db.Text
+  qrImage         String?       @db.Text // base64 PNG
+  shortUrl        String?
+  deeplinks       Json? // QPay urls[] : { name, description, logo, link }
+  redirectUrl     String?       @db.Text // Картын / SocialPay хуудас
+  providerData    Json? // Төлбөрийн системийн нэмэлт (Голомтын invoice, дансны мэдээлэл ...)
+  qpayPaymentId   String?       @unique // "<провайдер>:<гүйлгээний дугаар>" — давхар бүртгэлээс хамгаална
+  paidAmount      Int?
+  expiresAt       DateTime
+  paidAt          DateTime?
+  refundedAt      DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  events PaymentEvent[]
+
+  @@unique([provider, invoiceId])
+  @@index([orderId])
+  @@index([status, expiresAt])
+}
+
+// Бүх payment event-ийн log (callback, check, mismatch, expire ...)
+model PaymentEvent {
+  id        String           @id @default(cuid())
+  paymentId String?
+  payment   Payment?         @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  orderId   String?
+  order     Order?           @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  type      PaymentEventType
+  payload   Json?
+  ip        String?
+  createdAt DateTime         @default(now())
+
+  @@index([paymentId, createdAt])
+  @@index([orderId])
+  @@index([type, createdAt])
+}
+
+// ───────────── MARKETING ─────────────
+
+model Coupon {
+  id             String     @id @default(cuid())
+  code           String     @unique // том үсгээр хадгална
+  description    String?
+  type           CouponType
+  value          Int // PERCENT: 1-100, FIXED: төгрөг
+  minOrderAmount Int        @default(0)
+  maxDiscount    Int? // PERCENT үед дээд хязгаар
+  usageLimit     Int? // null = хязгааргүй
+  usedCount      Int        @default(0)
+  perUserLimit   Int?
+  startsAt       DateTime?
+  expiresAt      DateTime?
+  isActive       Boolean    @default(true)
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  orders Order[]
+
+  @@index([isActive, expiresAt])
+}
+
+model Banner {
+  id             String         @id @default(cuid())
+  title          String
+  subtitle       String?
+  imageUrl       String
+  mobileImageUrl String?
+  linkUrl        String?
+  buttonText     String?
+  position       BannerPosition @default(HERO)
+  theme          String         @default("dark") // текстийн өнгө: dark | light
+  layout         String         @default("cover") // stage: тунгалаг бараа зураг + гэрлийн тайз | cover: бүтэн зураг
+  accent         String? // тодруулах өнгө (#RRGGBB): гэрэл, [[тодруулсан]] үг
+  sortOrder      Int            @default(0)
+  isActive       Boolean        @default(true)
+  startsAt       DateTime?
+  endsAt         DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([position, isActive, sortOrder])
+}
+
+// Сайтын тохиргоо (footer, холбоо барих гэх мэт) — админ самбараас засна
+model SiteSetting {
+  key         String   @id // "footer"
+  value       Json
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+}
+
+enum OtpPurpose {
+  REGISTER
+  RESET_PASSWORD
+  VERIFY_CONTACT
+}
+
+enum OtpChannel {
+  EMAIL
+  SMS
+}
+
+/// Нэг удаагийн код (OTP) — бүртгэл, нууц үг сэргээх, имэйл/утас баталгаажуулах
+model VerificationCode {
+  id         String     @id @default(cuid())
+  purpose    OtpPurpose
+  channel    OtpChannel
+  /// Нормчилсон имэйл эсвэл 8 оронтой утас
+  target     String
+  /// Профайлаас баталгаажуулах үед
+  userId     String?
+  user       User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// HMAC-SHA256 — кодыг ил хадгалахгүй
+  codeHash   String
+  attempts   Int        @default(0)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  ip         String?
+  createdAt  DateTime   @default(now())
+
+  @@index([target, purpose, createdAt])
+  @@index([ip, createdAt])
+}
